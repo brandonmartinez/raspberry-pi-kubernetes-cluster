@@ -1,0 +1,76 @@
+apiVersion: traefik.containo.us/v1alpha1
+kind: Middleware
+metadata:
+  name: printpantry-lan
+spec:
+  ipWhiteList:
+    # No ipStrategy: use the direct peer preserved by the Local ingress VIP.
+    sourceRange:
+      - 192.168.16.0/20
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: printpantry-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: localproxy
+  policyTypes:
+    - Ingress
+  ingress:
+    # Preserve existing routes and health probes on the shared listener.
+    - ports:
+        - port: 80
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            # Kustomize adds app=localproxy to any existing matchLabels.
+            matchExpressions:
+              - key: app.kubernetes.io/instance
+                operator: In
+                values: [traefik-kube-system]
+              - key: app.kubernetes.io/name
+                operator: In
+                values: [traefik]
+      ports:
+        - port: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: printpantry-svc
+spec:
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: localproxy-printpantry-ingress
+  annotations:
+    cluster-config/suffix-host: "true"
+    cluster-config/suffix-tls: "true"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.middlewares: localproxy-printpantry-lan@kubernetescrd,security-redirect-https@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: printpantry.SUFFIX
+      http:
+        paths:
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: printpantry-svc
+                port:
+                  number: 80
+  tls:
+    - secretName: printpantry-tls
+      hosts:
+        - printpantry.SUFFIX
