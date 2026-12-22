@@ -26,3 +26,4 @@ resources:
   - ingress-nas.yml
   - ingress-scrypted.yml
   - ingress-homebridge.yml
+  - ingress-printpantry.yml
