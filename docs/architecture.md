@@ -64,6 +64,16 @@ sequenceDiagram
   S->>P: Forward to selected Pod
 ```
 
+### Print Pantry
+
+`printpantry.themartinez.cloud` serves the public website and cookie-based
+browser API through `localproxy` on NGINX port 8081. This listener drops
+`Authorization` and rejects normalized MCP paths and residual URL escapes.
+The more specific `/api/mcp` Ingress checks the direct client address against
+`192.168.16.0/20` before forwarding to port 8080, which preserves Bearer
+authentication. Both ports accept only Traefik pods under the same NetworkPolicy.
+TLS terminates at Traefik; the NAS receives HTTP on port 18080.
+
 ## Critical services
 
 - Pi-hole: home DNS; outage affects cluster and operator name resolution.
