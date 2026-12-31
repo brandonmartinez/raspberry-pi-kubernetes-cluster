@@ -1,0 +1,43 @@
+# PiKaraoke on the QNAP NAS (x86_64, more CPU/RAM/storage than the Pis).
+# k3s only reverse-proxies to it: apps/localproxy routes karaoke.<suffix> to
+# 192.168.52.100:15555 with TLS terminated at Traefik.
+#
+# Deploy on the NAS (Container Station docker):
+#   mkdir -p /share/CACHEDEV1_DATA/PiKaraoke/{songs,config}
+#   chown -R 1000:1000 /share/CACHEDEV1_DATA/PiKaraoke
+#   cp docker/pikaraoke.yml /share/CACHEDEV1_DATA/PiKaraoke/docker-compose.yml
+#   cd /share/CACHEDEV1_DATA/PiKaraoke && docker compose up -d
+services:
+  pikaraoke:
+    image: vicwomg/pikaraoke:1.23.0
+    container_name: pikaraoke
+    restart: unless-stopped
+    environment:
+      - TZ=America/Detroit
+    # Appended to the image entrypoint (pikaraoke -d /app/pikaraoke-songs/ --headless).
+    command:
+      - -l
+      - "20"
+      - -u
+      - https://karaoke.themartinez.cloud
+      # The startup yt-dlp self-upgrade outpaces the bundled yt-dlp-ejs YouTube
+      # challenge solver; without a current solver, YouTube signature solving
+      # fails and downloads silently fall back to video-only (no audio) files.
+      - --ytdl-args=--remote-components ejs:github
+    volumes:
+      - /share/CACHEDEV1_DATA/PiKaraoke/songs:/app/pikaraoke-songs
+      - /share/CACHEDEV1_DATA/PiKaraoke/config:/home/pikaraoke/.pikaraoke
+    ports:
+      # LAN-bound only; public access goes through k3s localproxy.
+      - 192.168.52.100:15555:5555
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5555/')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "3"
+          memory: 2g

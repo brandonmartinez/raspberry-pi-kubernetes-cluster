@@ -22,4 +22,3 @@ resources:
   - service.yml
   - pvc.yml
   - pdb.yml
-  - ingress.yml

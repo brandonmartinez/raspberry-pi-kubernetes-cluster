@@ -3,7 +3,13 @@ kind: Deployment
 metadata:
   name: pikaraoke
 spec:
-  replicas: 1
+  # Retired: PiKaraoke now runs on the NAS (docker/pikaraoke.yml) behind
+  # apps/localproxy. Scaled to 0 and the Ingress removed; the PVC is kept as a
+  # rollback copy. To roll back: set replicas to 1, restore ingress.yml, and
+  # remove the karaoke route from localproxy. The apps ApplicationSet ignores
+  # /spec/replicas, so scale imperatively too (kubectl -n pikaraoke scale
+  # deploy/pikaraoke --replicas=0|1).
+  replicas: 0
   template:
     spec:
       volumes:
