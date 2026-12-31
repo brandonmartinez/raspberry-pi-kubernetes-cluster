@@ -74,6 +74,14 @@ The more specific `/api/mcp` Ingress checks the direct client address against
 authentication. Both ports accept only Traefik pods under the same NetworkPolicy.
 TLS terminates at Traefik; the NAS receives HTTP on port 18080.
 
+### PiKaraoke
+
+`karaoke.themartinez.cloud` runs on the NAS (`docker/pikaraoke.yml`, songs and
+config under `/share/CACHEDEV1_DATA/PiKaraoke`) and is reverse-proxied by
+`localproxy` (TLS at Traefik, WebSocket and HLS passthrough) to
+`192.168.52.100:15555`. The in-cluster `apps/pikaraoke` Deployment is scaled
+to 0 with its PVC retained as a rollback copy of the old library.
+
 ## Critical services
 
 - Pi-hole: home DNS; outage affects cluster and operator name resolution.

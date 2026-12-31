@@ -27,3 +27,4 @@ resources:
   - ingress-scrypted.yml
   - ingress-homebridge.yml
   - ingress-printpantry.yml
+  - ingress-karaoke.yml
