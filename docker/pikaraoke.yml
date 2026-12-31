@@ -24,6 +24,10 @@ services:
       # challenge solver; without a current solver, YouTube signature solving
       # fails and downloads silently fall back to video-only (no audio) files.
       - --ytdl-args=--remote-components ejs:github
+      # docker/pikaraoke-logo.png, copied into the mounted config directory.
+      - --logo-path
+      - /home/pikaraoke/.pikaraoke/logo.png
+      - --disable-bg-music
     volumes:
       - /share/CACHEDEV1_DATA/PiKaraoke/songs:/app/pikaraoke-songs
       - /share/CACHEDEV1_DATA/PiKaraoke/config:/home/pikaraoke/.pikaraoke
